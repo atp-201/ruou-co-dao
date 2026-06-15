@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initLightbox();         // 5. Kích hoạt xem ảnh phóng to
     initHeaderHide();       // 6. Hiệu ứng ẩn header khi cuộn
     initSeasonalEffects();  // 7. HIỆU ỨNG HOA VÀ TUYẾT RƠI
+    initOrderForm();        // Kích hoạt form đặt hàng
 });
 
 // ==========================================
@@ -312,5 +313,46 @@ function initScrollToTop() {
     // Bấm để cuộn lên mượt mà
     scrollTopBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+}
+
+
+// ==========================================
+// KẾT NỐI GOOGLE SHEETS ĐỂ ĐẶT HÀNG
+// ==========================================
+function initOrderForm() {
+    const form = document.getElementById('orderForm');
+    if (!form) return; // Nếu đang ở trang không có form đặt hàng thì bỏ qua
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Ngăn web bị load lại trang
+        
+        const btnSubmit = document.getElementById('btnSubmit');
+        btnSubmit.textContent = "Đang gửi đơn hàng...";
+        btnSubmit.disabled = true;
+
+        const formData = new FormData(form);
+        
+        // THAY LINK BẰNG LINK GOOGLE APPS SCRIPT CỦA BẠN:
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxAQDk7PF5G2_mRwDnF0aCBN_mQ5LntTLZVyPa9iw2o6ykcYJashA_3CuF-QK-btjEfjQ/exec';
+
+        fetch(scriptURL, { method: 'POST', body: formData })
+        .then(response => response.text())
+        .then(result => {
+            if(result === "Success") {
+                alert("🎉 Đặt hàng thành công! Rượu Cô Đào sẽ liên hệ lại với bạn sớm nhất.");
+                form.reset(); // Xóa trắng form sau khi gửi xong
+            } else {
+                alert("⚠️ Có lỗi xảy ra, vui lòng thử lại sau!");
+            }
+            btnSubmit.textContent = "Gửi Đơn Hàng";
+            btnSubmit.disabled = false;
+        })
+        .catch(error => {
+            console.error('Lỗi!', error.message);
+            alert("⚠️ Lỗi mạng, không gửi được. Vui lòng kiểm tra lại kết nối!");
+            btnSubmit.textContent = "Gửi Đơn Hàng";
+            btnSubmit.disabled = false;
+        });
     });
 }
