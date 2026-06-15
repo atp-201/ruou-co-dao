@@ -36,9 +36,9 @@
             <p class="desc">Hương nhẹ, dễ uống, phù hợp dùng hằng ngày.</p>
             <p class="price">20.000 VND / lít</p>
 
-            <a href="https://zalo.me/0395193922" target="_blank" class="btn-zalo-order">
-              🛒 Đặt mua qua Zalo
-            </a>
+            <button onclick="openOrderForm('Rượu 30 độ')" class="btn-zalo-order" style="border:none; cursor:pointer;">
+              🛒 Đặt mua
+            </button>
           </div>
         </div>
 
@@ -49,12 +49,12 @@
           </div>
           <div class="product-info">
             <h3>Rượu 40°</h3>
-            <p class="desc">Phù hợp nấu ănc.</p>
+            <p class="desc">Phù hợp nấu ăn.</p>
             <p class="price">25.000 VND / lít</p>
 
-            <a href="https://zalo.me/0395193922" target="_blank" class="btn-zalo-order">
-              🛒 Đặt mua qua Zalo
-            </a>
+            <button onclick="openOrderForm('Rượu 40 độ')" class="btn-zalo-order" style="border:none; cursor:pointer;">
+              🛒 Đặt mua
+            </button>
           </div>
         </div>
 
@@ -68,15 +68,51 @@
             <p class="desc">Nồng độ cao, dùng ngâm dược liệu.</p>
             <p class="price">30.000 VND / lít</p>
 
-            <a href="https://zalo.me/0395193922" target="_blank" class="btn-zalo-order">
-              🛒 Đặt mua qua Zalo
-            </a>
+            <button onclick="openOrderForm('Rượu 50 độ')" class="btn-zalo-order" style="border:none; cursor:pointer;">
+              🛒 Đặt mua
+            </button>
           </div>
         </div>
 
-      </div>
+      </div> <section id="order-form-section" style="margin-top: 4rem;">
+        <div style="max-width: 600px; margin: 0 auto; background: rgba(255, 248, 252, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(255, 180, 200, 0.35);">
+          
+          <h2 class="sec-title" style="text-align: center; margin-bottom: 1.5rem; color: var(--g800);">Điền Thông Tin Đặt Hàng</h2>
+          
+          <form id="orderForm" style="display: flex; flex-direction: column; gap: 1.2rem;">
+            
+            <input type="text" name="name" placeholder="Tên của bạn *" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--g200); font-family: inherit; font-size: 1rem; outline: none;">
+            
+            <input type="tel" name="phone" placeholder="Số điện thoại *" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--g200); font-family: inherit; font-size: 1rem; outline: none;">
+            
+            <input type="text" name="address" placeholder="Địa chỉ giao hàng *" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--g200); font-family: inherit; font-size: 1rem; outline: none;">
+            
+            <select name="product" id="productSelect" style="padding: 12px; border-radius: 8px; border: 1px solid var(--g200); font-family: inherit; font-size: 1rem; cursor: pointer; outline: none; background: #fff;">
+              <option value="Rượu 30 độ">Rượu Cô Đào 30°</option>
+              <option value="Rượu 40 độ">Rượu Cô Đào 40°</option>
+              <option value="Rượu 50 độ">Rượu Cô Đào 50°</option>
+            </select>
+            
+            <textarea name="note" placeholder="Ghi chú (số lượng mua, yêu cầu đóng gói...)" rows="3" style="padding: 12px; border-radius: 8px; border: 1px solid var(--g200); font-family: inherit; font-size: 1rem; outline: none; resize: vertical;"></textarea>
+            
+            <button type="submit" id="btnSubmit" class="btn" style="width: 100%; font-size: 1.1rem; padding: 14px; margin-top: 0.5rem; justify-content: center;">🚀 Gửi Đơn Hàng Về Máy Chủ</button>
+            
+          </form>
+        </div>
+      </section>
+
     </div>
   </main>
+
+  <script>
+    // Hàm này giúp nút "Đặt mua" cuộn thẳng xuống form và tự động chọn loại rượu
+    function openOrderForm(productValue) {
+      // Đổi giá trị của ô Select
+      document.getElementById('productSelect').value = productValue;
+      // Cuộn mượt mà xuống khu vực Form
+      document.getElementById('order-form-section').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
 
   <script src="js/main.js"></script>
 </body>
