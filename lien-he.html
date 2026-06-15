@@ -49,7 +49,31 @@
             </iframe>
         </div>
         <button class="btn-open-map" onclick="openMap()">Mở bản đồ Google Maps</button>
-  </main>
+        
+        <section class="section order-section">
+            <div class="container" style="max-width: 600px; margin: 0 auto; background: var(--white); padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+                <h2 class="sec-title" style="text-align: center;">Đặt Rượu Cô Đào</h2>
+                
+                <form id="orderForm" style="display: flex; flex-direction: column; gap: 1rem;">
+                <input type="text" name="name" placeholder="Tên của bạn" required style="padding: 10px; border-radius: 8px; border: 1px solid var(--g200);">
+                
+                <input type="tel" name="phone" placeholder="Số điện thoại" required style="padding: 10px; border-radius: 8px; border: 1px solid var(--g200);">
+                
+                <input type="text" name="address" placeholder="Địa chỉ giao hàng" required style="padding: 10px; border-radius: 8px; border: 1px solid var(--g200);">
+                
+                <select name="product" style="padding: 10px; border-radius: 8px; border: 1px solid var(--g200);">
+                    <option value="Rượu 30 độ">Rượu Cô Đào 30°</option>
+                    <option value="Rượu 40 độ">Rượu Cô Đào 40°</option>
+                    <option value="Rượu 50 độ">Rượu Cô Đào 50°</option>
+                </select>
+                
+                <textarea name="note" placeholder="Ghi chú thêm (số lượng, yêu cầu...)" rows="3" style="padding: 10px; border-radius: 8px; border: 1px solid var(--g200);"></textarea>
+                
+                <button type="submit" id="btnSubmit" class="btn" style="width: 100%; font-size: 1.1rem; padding: 12px;">Gửi Đơn Hàng</button>
+                </form>
+            </div>
+        </section>
+    </main>
   
   <script src="js/main.js"></script>
 </body>
