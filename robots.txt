@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://atp-201.github.io/ruou-co-dao/sitemap.xml
