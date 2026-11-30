@@ -7,9 +7,8 @@ document.addEventListener("DOMContentLoaded", () => {
     initHeaderHide();       // 6. Hiệu ứng ẩn header khi cuộn
     initScrollToTop();      // 7. Kích hoạt nút cuộn lên đầu trang
     initSeasonalEffects();  // 8. Hiệu ứng hoa anh đào / tuyết rơi thông minh
-    initAgeGate();          // 9. Xác nhận đủ 18 tuổi lần truy cập đầu
-    initOrderForm();        // 10. Kích hoạt form đặt hàng & tính tiền tạm tính
-    initScrollReveal();     // 11. Hiệu ứng cuộn trang hiện từng lớp nối tiếp
+    initOrderForm();        // 9. Kích hoạt form đặt hàng & tính tiền tạm tính
+    initScrollReveal();     // 10. Hiệu ứng cuộn trang hiện từng lớp nối tiếp
 });
 
 const PRODUCT_PRICES = {
@@ -375,46 +374,7 @@ function initSeasonalEffects() {
 }
 
 // ==========================================
-// 9. XÁC NHẬN ĐỦ 18 TUỔI
-// ==========================================
-function initAgeGate() {
-    if (localStorage.getItem("age-verified-18") === "yes") return;
-
-    const modalHTML = `
-      <div class="age-modal-backdrop" id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageModalTitle">
-        <div class="age-modal">
-          <div class="age-modal-badge">18+</div>
-          <h2 id="ageModalTitle">Xác nhận độ tuổi</h2>
-          <p>Website <strong>Rượu Cô Đào</strong> giới thiệu sản phẩm đồ uống có cồn truyền thống. Vui lòng xác nhận bạn đã đủ <strong>18 tuổi</strong> trở lên để tiếp tục.</p>
-          <div class="age-modal-actions">
-            <button type="button" class="btn" id="ageConfirmBtn">Tôi đã đủ 18 tuổi</button>
-            <button type="button" class="btn btn-outline" id="ageDenyBtn">Tôi chưa đủ 18 tuổi</button>
-          </div>
-          <p class="age-denied-note" id="ageDeniedNote" role="alert">
-            Sản phẩm không dành cho người dưới 18 tuổi. Cảm ơn bạn đã tuân thủ quy định thưởng thức có trách nhiệm.
-          </p>
-        </div>
-      </div>
-    `;
-    document.body.insertAdjacentHTML("beforeend", modalHTML);
-
-    const modal = document.getElementById("ageModal");
-    const confirmBtn = document.getElementById("ageConfirmBtn");
-    const denyBtn = document.getElementById("ageDenyBtn");
-    const deniedNote = document.getElementById("ageDeniedNote");
-
-    confirmBtn.addEventListener("click", () => {
-        localStorage.setItem("age-verified-18", "yes");
-        modal.remove();
-    });
-
-    denyBtn.addEventListener("click", () => {
-        deniedNote.classList.add("show");
-    });
-}
-
-// ==========================================
-// 10. BẢN ĐỒ & CUỘN NHANH ĐẾN FORM ĐẶT HÀNG
+// 9. BẢN ĐỒ & CUỘN NHANH ĐẾN FORM ĐẶT HÀNG
 // ==========================================
 window.openMap = function() {
     const lat = 11.735306;

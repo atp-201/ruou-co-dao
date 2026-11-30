@@ -12,7 +12,7 @@ Website giới thiệu và đặt hàng trực tuyến cho **Rượu Cô Đào**
 - `lien-he.html` — Kênh Zalo, Facebook, TikTok, bản đồ Google Maps & form đặt hàng
 - `web-khac.html` — Hệ sinh thái công cụ web miễn phí & mã QR ủng hộ
 - `css/style.css` — Giao diện Fresh Green, Dark Mode & Responsive
-- `js/main.js` — Header/Footer dùng chung, Dark Mode, Lightbox, trình phát nhạc, xác nhận 18+ và gửi đơn hàng qua Google Apps Script
+- `js/main.js` — Header/Footer dùng chung, Dark Mode, Lightbox, trình phát nhạc, hiệu ứng cuộn nối tiếp và gửi đơn hàng qua Google Apps Script
 - `sitemap.xml`, `robots.txt` — Tối ưu lập chỉ mục SEO
 
 ## Xem thử cục bộ
