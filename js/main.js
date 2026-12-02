@@ -286,91 +286,541 @@ function initScrollToTop() {
 }
 
 // ==========================================
-// 8. HIỆU ỨNG HOA RƠI VÀ TUYẾT RƠI THÔNG MINH
+// 8. TRANG TRÍ GIÁNG SINH & CÁC NGÀY LỄ LỚN VN
+//    (Tự bật đúng dịp lễ, hết lễ tự tắt hoàn toàn)
 // ==========================================
+const LUNAR_HOLIDAY_DATES = {
+    // Mùng 1 Tết Nguyên Đán (YYYY-MM-DD)
+    tet: {
+        2026: "2026-02-17",
+        2027: "2027-02-06",
+        2028: "2028-01-26",
+        2029: "2029-02-13",
+        2030: "2030-02-03",
+        2031: "2031-01-23",
+        2032: "2032-02-11"
+    },
+    // Giỗ Tổ Hùng Vương – 10/3 Âm lịch
+    gioTo: {
+        2026: "2026-04-26",
+        2027: "2027-04-16",
+        2028: "2028-04-04",
+        2029: "2029-04-23",
+        2030: "2030-04-12",
+        2031: "2031-05-01",
+        2032: "2032-04-20"
+    },
+    // Tết Trung Thu – 15/8 Âm lịch
+    trungThu: {
+        2026: "2026-09-25",
+        2027: "2027-09-15",
+        2028: "2028-10-03",
+        2029: "2029-09-22",
+        2030: "2030-09-12",
+        2031: "2031-10-01",
+        2032: "2032-09-19"
+    }
+};
+
+function getHolidayDefinitions(year) {
+    return {
+        "noel": {
+            id: "noel",
+            bodyClass: "holiday-noel",
+            badgeText: "🎄 Giáng Sinh An Lành • Gia Truyền",
+            decor: "noel",
+            particles: "snow"
+        },
+        "new-year": {
+            id: "new-year",
+            bodyClass: "holiday-new-year",
+            badgeText: `🎆 Chúc Mừng Năm Mới ${year}`,
+            decor: "none",
+            particles: "sparkle"
+        },
+        "tet": {
+            id: "tet",
+            bodyClass: "",
+            badgeText: "",
+            decor: "none",
+            particles: "petal"
+        },
+        "8-3": {
+            id: "8-3",
+            bodyClass: "holiday-women",
+            badgeText: "💐 Chúc Mừng Ngày Quốc Tế Phụ Nữ 8/3",
+            decor: "none",
+            particles: "rose"
+        },
+        "gio-to": {
+            id: "gio-to",
+            bodyClass: "holiday-gio-to",
+            badgeText: "🇻🇳 Giỗ Tổ Hùng Vương 10/3 Âm Lịch",
+            decor: "none",
+            particles: "gold"
+        },
+        "30-4": {
+            id: "30-4",
+            bodyClass: "holiday-national",
+            badgeText: "🇻🇳 Chào Mừng Ngày 30/4 – 1/5",
+            decor: "none",
+            particles: "star"
+        },
+        "quoc-khanh": {
+            id: "quoc-khanh",
+            bodyClass: "holiday-national",
+            badgeText: "🇻🇳 Chào Mừng Quốc Khánh 2/9",
+            decor: "none",
+            particles: "star"
+        },
+        "trung-thu": {
+            id: "trung-thu",
+            bodyClass: "holiday-trung-thu",
+            badgeText: "🌕 Tết Trung Thu • Đêm Trăng Đoàn Viên",
+            decor: "midautumn-garland",
+            particles: "moonstar"
+        },
+        "20-10": {
+            id: "20-10",
+            bodyClass: "holiday-women",
+            badgeText: "💐 Chúc Mừng Ngày Phụ Nữ Việt Nam 20/10",
+            decor: "none",
+            particles: "rose"
+        }
+    };
+}
+
+function getActiveHoliday(now = new Date()) {
+    const year = now.getFullYear();
+    const defs = getHolidayDefinitions(year);
+
+    // Hỗ trợ xem thử nhanh bằng URL ?holiday=noel | tet | trung-thu | quoc-khanh | 30-4 | gio-to | 8-3 | 20-10 | new-year | none
+    const preview = new URLSearchParams(window.location.search).get("holiday");
+    if (preview) {
+        if (preview === "none") return null;
+        if (defs[preview]) return defs[preview];
+    }
+
+    const today = new Date(year, now.getMonth(), now.getDate());
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+
+    const inLunarWindow = (map, daysBefore, daysAfter) => {
+        const iso = map[year];
+        if (!iso) return false;
+        const [y, mo, da] = iso.split("-").map(Number);
+        const target = new Date(y, mo - 1, da);
+        const diffDays = Math.round((today - target) / 86400000);
+        return diffDays >= -daysBefore && diffDays <= daysAfter;
+    };
+
+    // 1. Tết Nguyên Đán: từ 23 tháng Chạp (-7 ngày) đến hết Mùng 10 (+9 ngày)
+    if (inLunarWindow(LUNAR_HOLIDAY_DATES.tet, 7, 9)) return defs["tet"];
+
+    // 2. Giáng Sinh: 01/12 – 26/12 (hết 26/12 tự tắt)
+    if (m === 12 && d >= 1 && d <= 26) return defs["noel"];
+
+    // 3. Tết Dương Lịch: 30/12 – 03/01
+    if ((m === 12 && d >= 30) || (m === 1 && d <= 3)) {
+        const displayYear = m === 12 ? year + 1 : year;
+        return getHolidayDefinitions(displayYear)["new-year"];
+    }
+
+    // 4. Quốc tế Phụ nữ: 06/03 – 09/03
+    if (m === 3 && d >= 6 && d <= 9) return defs["8-3"];
+
+    // 5. Giỗ Tổ Hùng Vương (10/3 ÂL): 2 ngày trước đến hết ngày lễ
+    if (inLunarWindow(LUNAR_HOLIDAY_DATES.gioTo, 2, 0)) return defs["gio-to"];
+
+    // 6. Giải phóng miền Nam & Quốc tế Lao động: 27/04 – 02/05
+    if ((m === 4 && d >= 27) || (m === 5 && d <= 2)) return defs["30-4"];
+
+    // 7. Quốc Khánh: 30/08 – 03/09
+    if ((m === 8 && d >= 30) || (m === 9 && d <= 3)) return defs["quoc-khanh"];
+
+    // 8. Tết Trung Thu (15/8 ÂL): 7 ngày trước Rằm đến hết ngày 16/8 ÂL
+    if (inLunarWindow(LUNAR_HOLIDAY_DATES.trungThu, 7, 1)) return defs["trung-thu"];
+
+    // 9. Phụ nữ Việt Nam: 18/10 – 21/10
+    if (m === 10 && d >= 18 && d <= 21) return defs["20-10"];
+
+    // Hết lễ: tự tắt hoàn toàn
+    return null;
+}
+
+function renderHolidayDecorations(holiday) {
+    if (!holiday.bodyClass && !holiday.badgeText) return;
+
+    const mainEl = document.querySelector("main") || document.body;
+    if (holiday.bodyClass) {
+        document.body.classList.add("has-holiday", holiday.bodyClass);
+        // Ánh sáng bokeh ấm dịu tỏa nhẹ phần đầu trang
+        mainEl.insertAdjacentHTML("afterbegin", `<div class="holiday-bokeh-bar" aria-hidden="true"></div>`);
+    }
+
+    // Tích hợp lời chúc tinh tế ngay trong .hero-badge
+    const heroBadge = document.querySelector(".hero-badge");
+    if (heroBadge && holiday.badgeText) {
+        heroBadge.textContent = holiday.badgeText;
+    }
+}
+
+function initTetPetals(isMobile) {
+    const maxParticles = isMobile ? 10 : 22;
+    const petalContainer = document.createElement("div");
+    petalContainer.id = "petals-container";
+    petalContainer.setAttribute("aria-hidden", "true");
+    petalContainer.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden;";
+    document.body.appendChild(petalContainer);
+
+    const cfg = {
+        interval: isMobile ? 950 : 420,
+        minDuration: isMobile ? 10 : 6,
+        maxDuration: isMobile ? 16 : 10,
+        initialCount: isMobile ? 4 : 8
+    };
+
+    const createPetal = () => {
+        if (document.hidden || petalContainer.childElementCount >= maxParticles) return;
+        const petal = document.createElement("div");
+        petal.className = "petal";
+        const size = Math.random() * 4 + 6;
+        const duration = Math.random() * (cfg.maxDuration - cfg.minDuration) + cfg.minDuration;
+
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.width = size + "px";
+        petal.style.height = size * 1.3 + "px";
+        petal.style.animationDuration = duration + "s";
+        petal.style.opacity = String(Math.random() * 0.3 + 0.35);
+
+        petalContainer.appendChild(petal);
+        setTimeout(() => petal.remove(), (duration + 0.5) * 1000);
+    };
+
+    setInterval(createPetal, cfg.interval);
+    for (let i = 0; i < cfg.initialCount; i++) setTimeout(createPetal, i * 400);
+}
+
 function initSeasonalEffects() {
+    const holiday = getActiveHoliday();
+    if (!holiday) return;
+
+    renderHolidayDecorations(holiday);
+
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
     }
 
-    const month = new Date().getMonth() + 1;
     const isMobile = window.innerWidth <= 600;
-    const maxParticles = isMobile ? 10 : 22;
-
-    // Hoa anh đào dịp Tết (Tháng 1 & Tháng 2)
-    if (month === 1 || month === 2) {
-        const petalContainer = document.createElement("div");
-        petalContainer.id = "petals-container";
-        petalContainer.setAttribute("aria-hidden", "true");
-        petalContainer.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden;";
-        document.body.appendChild(petalContainer);
-
-        const cfg = {
-            interval: isMobile ? 950 : 420,
-            minDuration: isMobile ? 10 : 6,
-            maxDuration: isMobile ? 16 : 10,
-            initialCount: isMobile ? 4 : 8
-        };
-
-        const createPetal = () => {
-            if (document.hidden || petalContainer.childElementCount >= maxParticles) return;
-            const petal = document.createElement("div");
-            petal.className = "petal";
-            const size = Math.random() * 4 + 6;
-            const duration = Math.random() * (cfg.maxDuration - cfg.minDuration) + cfg.minDuration;
-
-            petal.style.left = Math.random() * 100 + "vw";
-            petal.style.width = size + "px";
-            petal.style.height = size * 1.3 + "px";
-            petal.style.animationDuration = duration + "s";
-            petal.style.opacity = String(Math.random() * 0.3 + 0.35);
-
-            petalContainer.appendChild(petal);
-            setTimeout(() => petal.remove(), (duration + 0.5) * 1000);
-        };
-
-        setInterval(createPetal, cfg.interval);
-        for (let i = 0; i < cfg.initialCount; i++) setTimeout(createPetal, i * 400);
+    if (holiday.particles === "petal") {
+        initTetPetals(isMobile);
         return;
     }
+    initHolidayCanvas(holiday.particles, isMobile);
+}
 
-    // Tuyết rơi mùa đông (Tháng 12)
-    if (month === 12) {
-        const snowContainer = document.createElement("div");
-        snowContainer.id = "snow-container";
-        snowContainer.setAttribute("aria-hidden", "true");
-        snowContainer.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden;";
-        document.body.appendChild(snowContainer);
+function initHolidayCanvas(mode, isMobile) {
+    const canvas = document.createElement("canvas");
+    canvas.id = mode === "snow" ? "snow-canvas" : "holiday-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = "position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:999;";
+    document.body.appendChild(canvas);
 
-        const cfg = {
-            interval: isMobile ? 950 : 380,
-            minDuration: isMobile ? 12 : 6,
-            maxDuration: isMobile ? 18 : 10,
-            minSize: isMobile ? 3 : 4,
-            maxSize: isMobile ? 6 : 8,
-            initialCount: isMobile ? 5 : 10
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const makeOffscreen = (drawFn) => {
+        const size = 64;
+        const off = document.createElement("canvas");
+        off.width = size;
+        off.height = size;
+        const c = off.getContext("2d");
+        drawFn(c, size / 2, size / 2);
+        return off;
+    };
+
+    // Tinh thể tuyết 6 cánh (Giáng Sinh)
+    const createSnowSprite = (variant, isDark) => makeOffscreen((c, cx, cy) => {
+        if (variant === 2) {
+            const grad = c.createRadialGradient(cx, cy, 1, cx, cy, 20);
+            if (isDark) {
+                grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+                grad.addColorStop(0.5, "rgba(205, 236, 255, 0.45)");
+                grad.addColorStop(1, "rgba(205, 236, 255, 0)");
+            } else {
+                grad.addColorStop(0, "rgba(130, 190, 230, 0.85)");
+                grad.addColorStop(0.55, "rgba(165, 212, 242, 0.35)");
+                grad.addColorStop(1, "rgba(165, 212, 242, 0)");
+            }
+            c.fillStyle = grad;
+            c.beginPath();
+            c.arc(cx, cy, 20, 0, Math.PI * 2);
+            c.fill();
+            return;
+        }
+
+        c.translate(cx, cy);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.strokeStyle = isDark ? "#eef7ff" : "#5ea5d4";
+        c.shadowColor = isDark ? "rgba(180, 228, 255, 0.55)" : "rgba(55, 118, 165, 0.22)";
+        c.shadowBlur = isDark ? 6 : 3;
+
+        const armLen = variant === 0 ? 23 : 24;
+        c.lineWidth = variant === 0 ? 2.1 : 1.7;
+
+        for (let i = 0; i < 6; i++) {
+            c.save();
+            c.rotate((i * Math.PI) / 3);
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(0, -armLen);
+            c.stroke();
+
+            if (variant === 0) {
+                [{ y: -9, len: 6.5, angle: 0.72 }, { y: -16, len: 5.2, angle: 0.68 }].forEach(b => {
+                    c.beginPath();
+                    c.moveTo(0, b.y);
+                    c.lineTo(-Math.sin(b.angle) * b.len, b.y - Math.cos(b.angle) * b.len);
+                    c.moveTo(0, b.y);
+                    c.lineTo(Math.sin(b.angle) * b.len, b.y - Math.cos(b.angle) * b.len);
+                    c.stroke();
+                });
+            } else {
+                c.beginPath();
+                c.moveTo(0, -14); c.lineTo(-5.5, -19.5);
+                c.moveTo(0, -14); c.lineTo(5.5, -19.5);
+                c.stroke();
+                c.beginPath();
+                c.moveTo(0, -7); c.lineTo(-3.2, -10.2); c.lineTo(0, -13.4); c.lineTo(3.2, -10.2);
+                c.closePath();
+                c.stroke();
+            }
+            c.restore();
+        }
+        c.fillStyle = isDark ? "#ffffff" : "#d8effc";
+        c.beginPath();
+        c.arc(0, 0, 2.8, 0, Math.PI * 2);
+        c.fill();
+    });
+
+    // Hoa đào hồng & Hoa mai vàng 5 cánh (Tết Nguyên Đán)
+    const createFlowerSprite = (fill, centerColor) => makeOffscreen((c, cx, cy) => {
+        c.translate(cx, cy);
+        c.shadowColor = "rgba(0,0,0,0.12)";
+        c.shadowBlur = 3;
+        for (let i = 0; i < 5; i++) {
+            c.save();
+            c.rotate((i * Math.PI * 2) / 5);
+            c.fillStyle = fill;
+            c.beginPath();
+            c.ellipse(0, -11, 6.5, 10, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+        }
+        c.fillStyle = centerColor;
+        c.beginPath();
+        c.arc(0, 0, 4.2, 0, Math.PI * 2);
+        c.fill();
+    });
+
+    // Cánh hoa rơi nhẹ (Tết & 8/3 & 20/10)
+    const createPetalSprite = (color1, color2) => makeOffscreen((c, cx, cy) => {
+        c.translate(cx, cy);
+        const grad = c.createRadialGradient(-3, -4, 2, 0, 0, 18);
+        grad.addColorStop(0, color1);
+        grad.addColorStop(1, color2);
+        c.fillStyle = grad;
+        c.beginPath();
+        c.moveTo(0, -16);
+        c.bezierCurveTo(13, -8, 12, 11, 0, 16);
+        c.bezierCurveTo(-12, 11, -13, -8, 0, -16);
+        c.fill();
+    });
+
+    // Ngôi sao 5 cánh & ánh kim (30/4, 2/9, Trung Thu, Năm Mới, Giỗ Tổ)
+    const createStarSprite = (fill, glow, points = 5, innerRatio = 0.45) => makeOffscreen((c, cx, cy) => {
+        c.translate(cx, cy);
+        c.fillStyle = fill;
+        c.shadowColor = glow;
+        c.shadowBlur = 6;
+        const outer = 18;
+        const inner = outer * innerRatio;
+        c.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+            const r = i % 2 === 0 ? outer : inner;
+            const a = (i * Math.PI) / points - Math.PI / 2;
+            const x = Math.cos(a) * r;
+            const y = Math.sin(a) * r;
+            if (i === 0) c.moveTo(x, y);
+            else c.lineTo(x, y);
+        }
+        c.closePath();
+        c.fill();
+    });
+
+    let sprites = [];
+    const buildSprites = () => {
+        const isDark = document.documentElement.classList.contains("dark-mode");
+        if (mode === "snow") {
+            sprites = [
+                createSnowSprite(0, isDark),
+                createSnowSprite(1, isDark),
+                createSnowSprite(2, isDark)
+            ];
+        } else if (mode === "blossom") {
+            sprites = [
+                createFlowerSprite("#ff8cb4", "#ffd966"),
+                createFlowerSprite("#f7c93b", "#d97706"),
+                createPetalSprite("#ffc1d6", "#ff6b9d")
+            ];
+        } else if (mode === "rose") {
+            sprites = [
+                createPetalSprite("#ffc4d6", "#e85d8a"),
+                createPetalSprite("#ffd8e4", "#f47ca3"),
+                createFlowerSprite("#f78fb3", "#ffe599")
+            ];
+        } else if (mode === "star") {
+            sprites = [
+                createStarSprite("#facc15", "rgba(250, 204, 21, 0.55)", 5, 0.44),
+                createStarSprite("#ef4444", "rgba(239, 68, 68, 0.4)", 5, 0.44),
+                createStarSprite("#fde047", "rgba(253, 224, 71, 0.5)", 4, 0.35)
+            ];
+        } else if (mode === "moonstar") {
+            sprites = [
+                createStarSprite("#fcd34d", "rgba(252, 211, 77, 0.6)", 4, 0.32),
+                createStarSprite("#fbbf24", "rgba(251, 191, 36, 0.5)", 5, 0.45),
+                createStarSprite(isDark ? "#fef3c7" : "#f59e0b", "rgba(245, 158, 11, 0.4)", 4, 0.3)
+            ];
+        } else {
+            // sparkle (Năm mới) & gold (Giỗ Tổ)
+            sprites = [
+                createStarSprite("#f5c242", "rgba(245, 194, 66, 0.55)", 4, 0.32),
+                createStarSprite("#fbbf24", "rgba(251, 191, 36, 0.45)", 5, 0.45),
+                createStarSprite(isDark ? "#fffbeb" : "#d97706", "rgba(217, 119, 6, 0.35)", 4, 0.35)
+            ];
+        }
+    };
+    buildSprites();
+
+    const themeObserver = new MutationObserver(buildSprites);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    const count = mode === "snow"
+        ? (isMobile ? 24 : 46)
+        : (isMobile ? 16 : 30);
+    const flakes = [];
+
+    const createFlake = (randomY) => {
+        const depth = 0.35 + Math.random() * 0.65;
+        const isSoft = mode === "snow" && depth < 0.52;
+        const variant = mode === "snow"
+            ? (isSoft ? 2 : (Math.random() < 0.55 ? 0 : 1))
+            : Math.floor(Math.random() * sprites.length);
+        const size = isSoft
+            ? (6 + depth * 10)
+            : (11 + depth * 12);
+
+        return {
+            x: Math.random() * width,
+            y: randomY ? Math.random() * height : -size - Math.random() * 60,
+            depth,
+            variant,
+            size,
+            vy: 22 + depth * 42,
+            vxBase: (Math.random() - 0.5) * 14,
+            swayAmp: 12 + depth * 22,
+            swaySpeed: 0.7 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2,
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.9,
+            opacity: isSoft ? (0.35 + depth * 0.45) : (0.5 + depth * 0.4)
         };
+    };
 
-        const spawnSnow = () => {
-            if (document.hidden || snowContainer.childElementCount >= maxParticles) return;
-            const snow = document.createElement("div");
-            snow.className = "snowflake";
-            const size = Math.random() * (cfg.maxSize - cfg.minSize) + cfg.minSize;
-            const duration = Math.random() * (cfg.maxDuration - cfg.minDuration) + cfg.minDuration;
-
-            snow.style.width = size + "px";
-            snow.style.height = size + "px";
-            snow.style.left = Math.random() * 100 + "vw";
-            snow.style.animationDuration = duration + "s";
-            snow.style.opacity = String(Math.random() * 0.4 + 0.4);
-
-            snowContainer.appendChild(snow);
-            setTimeout(() => snow.remove(), (duration + 0.5) * 1000);
-        };
-
-        setInterval(spawnSnow, cfg.interval);
-        for (let i = 0; i < cfg.initialCount; i++) setTimeout(spawnSnow, i * 350);
+    for (let i = 0; i < count; i++) {
+        flakes.push(createFlake(true));
     }
+
+    let targetWind = 0;
+    let currentWind = 0;
+    if (!isMobile) {
+        window.addEventListener("mousemove", (e) => {
+            const norm = (e.clientX / Math.max(width, 1)) - 0.5;
+            targetWind = norm * 26;
+        }, { passive: true });
+    }
+
+    let rafId = null;
+    let lastTime = performance.now();
+
+    const tick = (now) => {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        currentWind += (targetWind - currentWind) * Math.min(dt * 2, 1);
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.phase += f.swaySpeed * dt;
+            f.rotation += f.rotSpeed * dt;
+            f.y += f.vy * dt;
+            f.x += (f.vxBase + Math.sin(f.phase) * f.swayAmp + currentWind * f.depth) * dt;
+
+            if (f.y > height + f.size) {
+                flakes[i] = createFlake(false);
+                continue;
+            }
+            if (f.x < -f.size) f.x = width + f.size;
+            else if (f.x > width + f.size) f.x = -f.size;
+
+            const sprite = sprites[f.variant];
+            ctx.save();
+            ctx.globalAlpha = f.opacity;
+            ctx.translate(f.x, f.y);
+            if (!(mode === "snow" && f.variant === 2)) ctx.rotate(f.rotation);
+            ctx.drawImage(sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+            ctx.restore();
+        }
+
+        rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+        if (rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stop();
+        else start();
+    });
+
+    window.addEventListener("resize", resize, { passive: true });
+    start();
 }
 
 // ==========================================

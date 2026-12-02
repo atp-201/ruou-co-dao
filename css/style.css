@@ -69,7 +69,7 @@ body {
   flex-direction: column;
 }
 
-main { flex: 1; }
+main { flex: 1; position: relative; }
 
 h1, h2, h3, h4, .brand-strong {
   font-family: 'Playfair Display', 'Times New Roman', serif;
@@ -1333,7 +1333,69 @@ body.dark-mode .music-player button {
   to   { transform: scale(1); opacity: 1; }
 }
 
-/* Hoa anh đào */
+/* ========================= */
+/* 11B. TRANG TRÍ LỄ HỘI     */
+/* ========================= */
+/* Ánh sáng bokeh ấm dịu tỏa nhẹ ở phần đầu trang */
+.holiday-bokeh-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(255, 208, 120, 0.28) 0%, transparent 24%),
+    radial-gradient(circle at 52% 16%, rgba(255, 224, 158, 0.24) 0%, transparent 28%),
+    radial-gradient(circle at 84% 30%, rgba(255, 198, 110, 0.28) 0%, transparent 24%);
+}
+
+/* --- KHÔNG KHÍ GIÁNG SINH (NOEL) --- */
+body.holiday-noel .site-header {
+  background: rgba(252, 248, 240, 0.94);
+  border-bottom-color: rgba(196, 158, 96, 0.3);
+}
+body.holiday-noel .hero {
+  background: linear-gradient(155deg, #f6efe2 0%, #ede9dd 48%, #f7ead5 100%);
+}
+body.holiday-noel .hero::before {
+  background: radial-gradient(circle, rgba(226, 182, 108, 0.35) 0%, transparent 68%);
+}
+body.holiday-noel .hero-badge {
+  background: #f5e6d8;
+  color: #8b1e28;
+  border: 1px solid rgba(186, 140, 68, 0.48);
+}
+body.holiday-noel .hero-text h1 em {
+  color: #8b1e28;
+}
+body.holiday-noel .hero-image img {
+  box-shadow: 0 24px 55px rgba(96, 44, 24, 0.22);
+}
+
+html.dark-mode body.holiday-noel .site-header,
+body.dark-mode.holiday-noel .site-header {
+  background: rgba(15, 24, 19, 0.94);
+  border-bottom-color: rgba(212, 168, 88, 0.24);
+}
+html.dark-mode body.holiday-noel .hero,
+body.dark-mode.holiday-noel .hero {
+  background: linear-gradient(152deg, #0d1d16 0%, #16221c 52%, #261814 100%);
+}
+html.dark-mode body.holiday-noel .hero-badge,
+body.dark-mode.holiday-noel .hero-badge {
+  background: rgba(139, 30, 40, 0.42);
+  color: #f6d58e;
+  border-color: rgba(226, 180, 96, 0.45);
+}
+html.dark-mode body.holiday-noel .hero-text h1 em,
+body.dark-mode.holiday-noel .hero-text h1 em {
+  color: #eab963;
+}
+
+/* --- TẾT NGUYÊN ĐÁN: GIỮ NGUYÊN CSS BẢN GỐC (HOA ANH ĐÀO) --- */
 .petal {
   position: absolute;
   top: -14px;
@@ -1346,16 +1408,66 @@ body.dark-mode .music-player button {
   to   { transform: translateY(105vh) rotate(360deg); }
 }
 
-/* Tuyết */
-.snowflake {
-  position: absolute;
-  top: -12px;
-  background: rgba(255,255,255,0.85);
-  border-radius: 50%;
-  animation: snow-fall linear forwards;
+/* --- KHÔNG KHÍ TRUNG THU --- */
+body.holiday-trung-thu .hero {
+  background: linear-gradient(150deg, #fcf4e2 0%, #f7e6c4 55%, #f5dfb8 100%);
 }
-@keyframes snow-fall {
-  to { transform: translateY(115vh); }
+body.holiday-trung-thu .hero-badge {
+  background: #f8e6c6;
+  color: #8f4e0e;
+  border: 1px solid rgba(217, 155, 45, 0.52);
+}
+body.holiday-trung-thu .hero-text h1 em {
+  color: #a85a10;
+}
+html.dark-mode body.holiday-trung-thu .hero,
+body.dark-mode.holiday-trung-thu .hero {
+  background: linear-gradient(150deg, #111930 0%, #1d233d 55%, #282018 100%);
+}
+html.dark-mode body.holiday-trung-thu .hero-badge,
+body.dark-mode.holiday-trung-thu .hero-badge {
+  background: rgba(217, 155, 45, 0.22);
+  color: #fde196;
+  border-color: rgba(246, 201, 94, 0.45);
+}
+html.dark-mode body.holiday-trung-thu .hero-text h1 em,
+body.dark-mode.holiday-trung-thu .hero-text h1 em {
+  color: #f6c95e;
+}
+
+/* --- QUỐC KHÁNH 2/9 & 30/4 - 1/5 --- */
+body.holiday-national .hero {
+  background: linear-gradient(150deg, #fcf5ea 0%, #f8ead8 55%, #f6e2d4 100%);
+}
+body.holiday-national .hero-badge {
+  background: rgba(168, 27, 34, 0.1);
+  color: #9e1b20;
+  border: 1px solid rgba(214, 165, 42, 0.5);
+}
+body.holiday-national .hero-text h1 em { color: #a81b22; }
+
+/* --- NĂM MỚI, GIỖ TỔ, 8/3 & 20/10 --- */
+body.holiday-new-year .hero {
+  background: linear-gradient(150deg, #f3f7fc 0%, #eef2f8 55%, #f8f2e4 100%);
+}
+body.holiday-gio-to .hero {
+  background: linear-gradient(150deg, #faf3e6 0%, #f2e6d3 55%, #f5ebd9 100%);
+}
+body.holiday-women .hero {
+  background: linear-gradient(150deg, #fdf3f7 0%, #f9eaf0 55%, #f8f0e8 100%);
+}
+body.holiday-women .hero-badge {
+  background: rgba(168, 44, 94, 0.1);
+  color: #962856;
+  border: 1px solid rgba(226, 132, 168, 0.48);
+}
+
+html.dark-mode .holiday-bokeh-bar,
+body.dark-mode .holiday-bokeh-bar {
+  background:
+    radial-gradient(circle at 18% 28%, rgba(255, 202, 108, 0.18) 0%, transparent 24%),
+    radial-gradient(circle at 52% 16%, rgba(255, 220, 140, 0.15) 0%, transparent 28%),
+    radial-gradient(circle at 84% 30%, rgba(255, 196, 100, 0.18) 0%, transparent 24%);
 }
 
 /* ========================= */
