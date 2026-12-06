@@ -502,7 +502,7 @@ function initHolidayCanvas(mode, isMobile) {
     const canvas = document.createElement("canvas");
     canvas.id = mode === "snow" ? "snow-canvas" : "holiday-canvas";
     canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText = "position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:2050;";
+    canvas.style.cssText = `position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:${mode === "tet-flower" ? 2050 : 999};`;
     document.body.appendChild(canvas);
 
     const ctx = canvas.getContext("2d");
@@ -731,11 +731,16 @@ function initHolidayCanvas(mode, isMobile) {
     const themeObserver = new MutationObserver(buildSprites);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
-    // Bề mặt nút bấm & ô nhập hứng tuyết đọng thật (Noel) hoặc hoa 5 cánh đậu nhẹ (Tết)
-    const supportsLanding = mode === "snow" || mode === "tet-flower";
-    const surfaceSelector = ".hero-buttons .btn, .btn-zalo-order, .btn-open-map, .btn-submit, .form-control, .qty-stepper, .music-player button, .cta-item";
+    // Bề mặt nút bấm hứng hoa 5 cánh đậu nhẹ dịp Tết (Noel chỉ tuyết rơi thoáng, không đọng)
+    const supportsLanding = mode === "tet-flower";
+    const surfaceSelector = ".hero-buttons .btn, .btn-zalo-order, .btn-open-map, .btn-submit, .music-player button, .cta-item";
     const surfaces = [];
     const bursts = [];
+
+    const getSurfaceInset = (el, r) => {
+        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8;
+        return Math.max(6, Math.min(radius * 0.85, r.height * 0.42, r.width * 0.22));
+    };
 
     const setupSurfaces = () => {
         if (!supportsLanding) return;
@@ -743,82 +748,42 @@ function initHolidayCanvas(mode, isMobile) {
         els.forEach(el => {
             if (el.dataset.fxBound === "1") return;
             el.dataset.fxBound = "1";
-            const isWide = el.classList.contains("form-control") || el.classList.contains("btn-submit");
             const s = {
                 el,
-                len: 0,
-                heights: null,
+                inset: 8,
                 landed: [],
-                maxFlowers: isWide ? 3 : 2
+                maxFlowers: 2
             };
 
-            const triggerShake = () => {
+            const triggerBlow = () => {
+                if (s.landed.length === 0) return;
                 const r = el.getBoundingClientRect();
                 if (r.width < 20 || r.height < 16) return;
-                const inset = s.inset || 8;
-                if (mode === "snow" && s.heights) {
-                    const x0 = r.left + inset;
-                    for (let i = 0; i < s.len; i += 9) {
-                        if (s.heights[i] > 0.6) {
-                            bursts.push({
-                                x: x0 + i,
-                                y: r.top - s.heights[i] * 0.5,
-                                vx: (Math.random() - 0.5) * 65,
-                                vy: -22 - Math.random() * 42,
-                                life: 1,
-                                size: 2.2 + Math.random() * 2.2,
-                                variant: 2
-                            });
-                        }
-                    }
-                    s.heights.fill(0);
-                } else if (mode === "tet-flower" && s.landed.length > 0) {
-                    while (s.landed.length > 0) {
-                        const fl = s.landed.pop();
-                        bursts.push({
-                            x: r.left + fl.offsetX,
-                            y: r.top,
-                            vx: (Math.random() - 0.35) * 85,
-                            vy: -40 - Math.random() * 50,
-                            life: 1,
-                            size: fl.size,
-                            rot: fl.rot,
-                            rotS: (Math.random() - 0.5) * 4.5,
-                            variant: fl.variant
-                        });
-                    }
+                while (s.landed.length > 0) {
+                    const fl = s.landed.pop();
+                    bursts.push({
+                        x: r.left + fl.offsetX,
+                        y: r.top,
+                        vx: (Math.random() - 0.35) * 85,
+                        vy: -40 - Math.random() * 50,
+                        life: 1,
+                        size: fl.size,
+                        rot: fl.rot,
+                        rotS: (Math.random() - 0.5) * 4.5,
+                        variant: fl.variant
+                    });
                 }
             };
 
-            el.addEventListener("click", triggerShake, { passive: true });
-            if (mode === "tet-flower") {
-                el.addEventListener("mouseenter", triggerShake, { passive: true });
-            }
+            el.addEventListener("click", triggerBlow, { passive: true });
+            el.addEventListener("mouseenter", triggerBlow, { passive: true });
             surfaces.push(s);
         });
     };
 
-    const getSurfaceInset = (el, r) => {
-        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8;
-        return Math.max(6, Math.min(radius * 0.85, r.height * 0.42, r.width * 0.22));
-    };
-
-    const ensureSnowArray = (s, r) => {
-        const inset = getSurfaceInset(s.el, r);
-        const len = Math.max(12, Math.floor(r.width - inset * 2));
-        s.inset = inset;
-        if (s.len === len && s.heights) return;
-        s.len = len;
-        s.heights = new Float32Array(len);
-        // Phủ sẵn 1 lớp tuyết mỏng nhẹ ban đầu cho tự nhiên
-        for (let i = 0; i < len; i++) {
-            const edge = Math.min(1, Math.min(i, len - 1 - i) / 14);
-            s.heights[i] = edge * (1.0 + Math.sin(i * 0.12) * 0.45 + Math.random() * 0.35);
-        }
-    };
-
-    // Chờ nhẹ để header/floating buttons render xong hoàn toàn
-    setTimeout(setupSurfaces, 120);
+    if (supportsLanding) {
+        setTimeout(setupSurfaces, 120);
+    }
 
     // Mật độ ít, thoáng và tinh tế
     const count = mode === "snow"
@@ -882,46 +847,21 @@ function initHolidayCanvas(mode, isMobile) {
         currentWind += (targetWind - currentWind) * Math.min(dt * 2, 1);
         ctx.clearRect(0, 0, width, height);
 
-        // Lấy danh sách bề mặt đang hiển thị trong khung nhìn (theo đúng vị trí cuộn)
+        // Lấy danh sách bề mặt đang hiển thị trong khung nhìn (chỉ cho Tết hoa 5 cánh)
         const activeRects = [];
         if (supportsLanding && surfaces.length > 0) {
             for (let i = 0; i < surfaces.length; i++) {
                 const s = surfaces[i];
                 const r = s.el.getBoundingClientRect();
                 if (r.width < 24 || r.height < 16 || r.bottom < 0 || r.top > height) continue;
-                // Tránh vẽ đè lên vùng header sticky phía trên (top < 64)
                 if (r.top < 66 && !s.el.closest(".music-player, .floating-cta")) continue;
-                if (mode === "snow") ensureSnowArray(s, r);
-                else s.inset = getSurfaceInset(s.el, r);
+                s.inset = getSurfaceInset(s.el, r);
                 activeRects.push({ s, r });
             }
         }
 
-        // 1. Vẽ lớp tuyết đọng thật (Noel) hoặc bông hoa 5 cánh đang đậu (Tết) trên nút & ô nhập
-        if (mode === "snow") {
-            for (let i = 0; i < activeRects.length; i++) {
-                const { s, r } = activeRects[i];
-                const x0 = r.left + (s.inset || 8);
-                const yTop = r.top + 1;
-                ctx.save();
-                const grad = ctx.createLinearGradient(0, yTop - 7, 0, yTop + 2);
-                grad.addColorStop(0, "#ffffff");
-                grad.addColorStop(0.65, "#edf7ff");
-                grad.addColorStop(1, isDarkTheme ? "rgba(180,224,252,0.82)" : "rgba(192,224,248,0.92)");
-                ctx.fillStyle = grad;
-                ctx.shadowColor = isDarkTheme ? "rgba(120, 200, 255, 0.35)" : "rgba(45, 110, 165, 0.24)";
-                ctx.shadowBlur = 4;
-                ctx.beginPath();
-                ctx.moveTo(x0, yTop + 1.5);
-                for (let px = 0; px < s.len; px += 2) {
-                    ctx.lineTo(x0 + px, yTop - s.heights[px]);
-                }
-                ctx.lineTo(x0 + s.len, yTop + 1.5);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            }
-        } else if (mode === "tet-flower") {
+        // 1. Vẽ bông hoa 5 cánh đang đậu trên nút (chỉ dịp Tết)
+        if (supportsLanding) {
             for (let i = 0; i < activeRects.length; i++) {
                 const { s, r } = activeRects[i];
                 for (let j = 0; j < s.landed.length; j++) {
@@ -947,7 +887,6 @@ function initHolidayCanvas(mode, isMobile) {
             f.y += f.vy * dt;
             f.x += (f.vxBase + Math.sin(f.phase) * f.swayAmp + currentWind * f.depth) * dt;
 
-            // Kiểm tra chạm mép trên của nút / ô nhập
             let landed = false;
             if (supportsLanding && activeRects.length > 0) {
                 for (let j = 0; j < activeRects.length; j++) {
@@ -955,37 +894,18 @@ function initHolidayCanvas(mode, isMobile) {
                     const inset = s.inset || 8;
                     const x0 = r.left + inset;
                     const x1 = r.right - inset;
-                    if (f.x >= x0 && f.x <= x1) {
-                        if (mode === "snow" && s.heights) {
-                            const idx = Math.min(s.len - 1, Math.max(0, Math.floor(f.x - x0)));
-                            const topY = r.top + 1 - s.heights[idx];
-                            if (prevY <= topY + 2 && f.y >= topY) {
-                                for (let k = -6; k <= 6; k++) {
-                                    const m = idx + k;
-                                    if (m >= 0 && m < s.len) {
-                                        const edgeFade = Math.min(1, Math.min(m, s.len - 1 - m) / 12);
-                                        const add = Math.exp(-(k * k) / 16) * 0.85 * edgeFade;
-                                        s.heights[m] = Math.min(6.5 * edgeFade, s.heights[m] + add);
-                                    }
-                                }
-                                landed = true;
-                                break;
-                            }
-                        } else if (mode === "tet-flower" && s.landed.length < s.maxFlowers) {
-                            if (prevY <= r.top + 1 && f.y >= r.top - 1) {
-                                const offsetX = f.x - r.left;
-                                const tooClose = s.landed.some(fl => Math.abs(fl.offsetX - offsetX) < 42);
-                                if (!tooClose && Math.random() < 0.7) {
-                                    s.landed.push({
-                                        offsetX,
-                                        size: f.size,
-                                        rot: f.rotation,
-                                        variant: f.variant
-                                    });
-                                    landed = true;
-                                    break;
-                                }
-                            }
+                    if (f.x >= x0 && f.x <= x1 && s.landed.length < s.maxFlowers && prevY <= r.top + 1 && f.y >= r.top - 1) {
+                        const offsetX = f.x - r.left;
+                        const tooClose = s.landed.some(fl => Math.abs(fl.offsetX - offsetX) < 42);
+                        if (!tooClose && Math.random() < 0.7) {
+                            s.landed.push({
+                                offsetX,
+                                size: f.size,
+                                rot: f.rotation,
+                                variant: f.variant
+                            });
+                            landed = true;
+                            break;
                         }
                     }
                 }
