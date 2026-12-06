@@ -70,7 +70,7 @@ function renderCommonUI() {
           <div class="music-player">
             <button type="button" id="musicBtn" aria-label="Bật hoặc tắt nhạc nền">🔊 Nhạc</button>
           </div>
-          <audio id="bgMusic" loop preload="none">
+          <audio id="bgMusic" loop preload="auto">
             <source src="mp3/TinhVeSlowed.mp3" type="audio/mpeg">
           </audio>
 
@@ -130,7 +130,7 @@ function initThemeToggle() {
 }
 
 // ==========================================
-// 4. TRÌNH PHÁT NHẠC XUYÊN SUỐT
+// 4. TRÌNH PHÁT NHẠC XUYÊN SUỐT (TỰ PHÁT MẶC ĐỊNH)
 // ==========================================
 function initMusicPlayer() {
     const music = document.getElementById("bgMusic");
@@ -138,7 +138,12 @@ function initMusicPlayer() {
     if (!music || !btn) return;
 
     const savedTime = parseFloat(sessionStorage.getItem("musicTime")) || 0;
-    const isPlaying = localStorage.getItem("music") === "on";
+    const shouldAutoPlay = () => localStorage.getItem("music") !== "off";
+
+    const syncBtn = () => {
+        btn.textContent = music.paused ? "🔊 Nhạc" : "🔇 Tắt nhạc";
+        btn.setAttribute("aria-pressed", String(!music.paused));
+    };
 
     const restorePosition = () => {
         if (savedTime > 0 && Number.isFinite(music.duration) && savedTime < music.duration) {
@@ -152,22 +157,43 @@ function initMusicPlayer() {
         music.addEventListener("loadedmetadata", restorePosition, { once: true });
     }
 
-    if (isPlaying) {
-        music.play().catch(() => {});
-        btn.textContent = "🔇 Tắt nhạc";
-    } else {
-        btn.textContent = "🔊 Nhạc";
+    music.addEventListener("play", syncBtn);
+    music.addEventListener("pause", syncBtn);
+
+    const unlockEvents = ["pointerdown", "touchstart", "keydown"];
+    const removeUnlockListeners = () => {
+        unlockEvents.forEach(ev => document.removeEventListener(ev, unlockAutoPlay, true));
+    };
+
+    function unlockAutoPlay(e) {
+        if (e && e.target && btn.contains(e.target)) return;
+        if (!shouldAutoPlay() || !music.paused) {
+            removeUnlockListeners();
+            return;
+        }
+        music.play().then(removeUnlockListeners).catch(() => {});
+    }
+
+    syncBtn();
+    if (shouldAutoPlay()) {
+        const playPromise = music.play();
+        if (playPromise && typeof playPromise.then === "function") {
+            playPromise.catch(() => {
+                // Trình duyệt chặn tự phát lần đầu -> phát ngay khi khách chạm/bấm bất kỳ đâu
+                unlockEvents.forEach(ev => document.addEventListener(ev, unlockAutoPlay, { capture: true, passive: true }));
+            });
+        }
     }
 
     btn.addEventListener("click", () => {
         if (music.paused) {
-            music.play().catch(() => {});
-            btn.textContent = "🔇 Tắt nhạc";
             localStorage.setItem("music", "on");
+            removeUnlockListeners();
+            music.play().catch(() => {});
         } else {
-            music.pause();
-            btn.textContent = "🔊 Nhạc";
             localStorage.setItem("music", "off");
+            removeUnlockListeners();
+            music.pause();
         }
     });
 
@@ -184,13 +210,6 @@ function initMusicPlayer() {
         if (!music.paused) {
             sessionStorage.setItem("musicTime", String(music.currentTime));
         }
-    });
-
-    document.addEventListener("click", function autoPlayOnce() {
-        if (localStorage.getItem("music") === "on" && music.paused) {
-            music.play().catch(() => {});
-        }
-        document.removeEventListener("click", autoPlayOnce);
     });
 }
 
