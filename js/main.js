@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
     initScrollToTop();      // 7. Kích hoạt nút cuộn lên đầu trang
     initSeasonalEffects();  // 8. Hiệu ứng hoa anh đào / tuyết rơi thông minh
     initOrderForm();        // 9. Kích hoạt form đặt hàng & tính tiền tạm tính
-    initScrollReveal();     // 10. Hiệu ứng cuộn trang hiện từng lớp nối tiếp
+    initSoakCalculator();   // 10. Công cụ tính tỷ lệ ngâm rượu (trang Cẩm nang)
+    initScrollReveal();     // 11. Hiệu ứng cuộn trang hiện từng lớp nối tiếp
 });
 
 const PRODUCT_PRICES = {
@@ -37,6 +38,7 @@ function renderCommonUI() {
                 <a href="index.html">Trang chủ</a>
                 <a href="gioi-thieu.html">Giới thiệu</a>
                 <a href="san-pham.html">Sản phẩm</a>
+                <a href="cam-nang.html">Cẩm nang</a>
                 <a href="lien-he.html">Liên hệ</a>
                 <a href="web-khac.html">Web khác</a>
                 <button type="button" id="themeToggle" title="Bật/Tắt giao diện tối" aria-label="Bật/Tắt giao diện tối" aria-pressed="false">🌙</button>
@@ -53,7 +55,7 @@ function renderCommonUI() {
           <footer class="site-footer">
             <div class="container">
               <p class="age-warning">⚠️ Thưởng thức có trách nhiệm. Sản phẩm không dành cho người dưới 18 tuổi và phụ nữ mang thai.</p>
-              <p>&copy; ${currentYear} <a href="https://atp-201.github.io/ruou-co-dao/" class="footer-link">Rượu Cô Đào</a></p>
+              <p>&copy; ${currentYear} <a href="https://atp-201.github.io/ruou-co-dao/" class="footer-link">Rượu Cô Đào</a> • Xã Bảo Lâm 5, tỉnh Lâm Đồng</p>
             </div>
           </footer>
         `;
@@ -1183,6 +1185,148 @@ function initOrderForm() {
 }
 
 // ==========================================
+// 11B. CÔNG CỤ TÍNH TỶ LỆ NGÂM RƯỢU
+// ==========================================
+function initSoakCalculator() {
+    const calc = document.getElementById("soakCalc");
+    if (!calc) return;
+
+    const ingredientSelect = document.getElementById("soakIngredient");
+    const weightInput = document.getElementById("soakWeight");
+    const weightChips = calc.querySelectorAll(".weight-chip");
+    const degreeEl = document.getElementById("soakDegree");
+    const litersEl = document.getElementById("soakLiters");
+    const timeEl = document.getElementById("soakTime");
+    const packEl = document.getElementById("soakPack");
+    const tipEl = document.getElementById("soakTip");
+    const orderBtn = document.getElementById("soakOrderBtn");
+
+    const RECIPES = {
+        "chuoi-hot": {
+            degreeCode: "50",
+            degreeName: "Rượu 50 độ",
+            degreeLabel: "Rượu 50° (30.000 VND/lít)",
+            minRatio: 4,
+            maxRatio: 5,
+            time: "3 – 6 tháng",
+            tip: "Mẹo sơ chế: Chọn chuối hột rừng thái lát phơi khô tự nhiên, sao nhẹ trên lửa nhỏ cho dậy mùi rồi để nguội hẳn trước khi đổ rượu ngập mặt 5–7 cm."
+        },
+        "tao-meo-tuoi": {
+            degreeCode: "40",
+            degreeName: "Rượu 40 độ",
+            degreeLabel: "Rượu 40° (25.000 VND/lít)",
+            minRatio: 2,
+            maxRatio: 3,
+            time: "3 – 6 tháng",
+            tip: "Mẹo sơ chế: Tỷ lệ trên áp dụng cho táo mèo tươi (nếu dùng táo mèo khô sẽ cần 4–5 lít/kg). Bỏ núm và chỗ dập, ngâm nước muối loãng rồi để thật ráo nước trước khi đổ rượu."
+        },
+        "dinh-lang-tuoi": {
+            degreeCode: "50",
+            degreeName: "Rượu 50 độ",
+            degreeLabel: "Rượu 50° (30.000 VND/lít)",
+            minRatio: 4,
+            maxRatio: 5,
+            time: "Từ 6 tháng trở lên",
+            tip: "Mẹo sơ chế: Tỷ lệ trên áp dụng cho rễ đinh lăng tươi (củ khô dùng khoảng 7–8 lít/kg). Củ tươi nhiều nước dễ làm tụt độ cồn nên chọn rượu 50°; chà kỹ đất cát và tráng qua rượu trắng."
+        },
+        "ba-kich-tuoi": {
+            degreeCode: "50",
+            degreeName: "Rượu 50 độ",
+            degreeLabel: "Rượu 50° (30.000 VND/lít)",
+            minRatio: 4,
+            maxRatio: 5,
+            time: "3 – 6 tháng",
+            tip: "Căn cứ sơ chế: Theo phương pháp bào chế cổ truyền (Dược điển Việt Nam), bắt buộc tách bỏ hoàn toàn phần lõi gỗ bên trong rễ ba kích, tráng nhanh qua rượu trắng và để ráo trước khi ngâm."
+        },
+        "mo-man": {
+            degreeCode: "40",
+            degreeName: "Rượu 40 độ",
+            degreeLabel: "Rượu 40° (25.000 VND/lít)",
+            minRatio: 2,
+            maxRatio: 3,
+            time: "3 – 6 tháng",
+            tip: "Mẹo sơ chế: Chọn quả vừa chín tới, không dập nát, bỏ cuống và để ráo hoàn toàn. Có thể xen kẽ 300–500 g đường phèn cho mỗi kg quả nếu thích vị êm dịu."
+        },
+        "gung-nghe": {
+            degreeCode: "40",
+            degreeName: "Rượu 40 độ",
+            degreeLabel: "Rượu 40° (25.000 VND/lít)",
+            minRatio: 2,
+            maxRatio: 3,
+            time: "1 – 2 tháng",
+            tip: "Lưu ý sử dụng: Thái lát mỏng hoặc đập dập giúp tinh chất ra nhanh. Rượu gừng/nghệ đậm đặc thường dùng nấu ăn hoặc xoa bóp ngoài da, không dùng uống lượng lớn."
+        },
+        "nam-lim-xanh": {
+            degreeCode: "40",
+            degreeName: "Rượu 40 độ",
+            degreeLabel: "Rượu 40° (25.000 VND/lít)",
+            minRatio: 8,
+            maxRatio: 10,
+            time: "1 – 3 tháng",
+            tip: "Lưu ý liều lượng: Cắt bỏ phần gốc dính gỗ, dùng rượu 40° để giữ hương dịu nhẹ (100 g khô ~ 1 lít). Riêng đông trùng hạ thảo khô liều nhẹ hơn nhiều, chỉ 10–20 g/lít."
+        }
+    };
+
+    const formatNum = (val) => {
+        const rounded = Math.round(val * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(".", ",");
+    };
+
+    const updateCalc = () => {
+        const recipe = RECIPES[ingredientSelect.value] || RECIPES["chuoi-hot"];
+        const parsed = parseFloat(weightInput.value);
+        const weight = Number.isNaN(parsed) || parsed < 0.1 ? 1 : Math.min(parsed, 100);
+
+        const minL = weight * recipe.minRatio;
+        const maxL = weight * recipe.maxRatio;
+        const suggestedLiters = Math.max(1, Math.ceil(maxL));
+        const unitPrice = PRODUCT_PRICES[recipe.degreeName] || 25000;
+
+        let packText = "";
+        if (suggestedLiters >= 25) {
+            const cans = Math.ceil(suggestedLiters / 30);
+            const totalCanLiters = cans * 30;
+            packText = `${cans} can 30 lít (${totalCanLiters} lít • ~${formatVND(totalCanLiters * unitPrice)})`;
+        } else {
+            packText = `${suggestedLiters} chai 1 lít (~${formatVND(suggestedLiters * unitPrice)})`;
+        }
+
+        if (degreeEl) degreeEl.textContent = recipe.degreeLabel;
+        if (litersEl) litersEl.textContent = `${formatNum(minL)} – ${formatNum(maxL)} lít`;
+        if (timeEl) timeEl.textContent = recipe.time;
+        if (packEl) packEl.textContent = packText;
+        if (tipEl) tipEl.textContent = recipe.tip;
+        if (orderBtn) {
+            orderBtn.href = `san-pham.html?product=${recipe.degreeCode}#order-form-section`;
+            orderBtn.textContent = `🛒 Đặt mua Rượu ${recipe.degreeCode}° ngay`;
+        }
+
+        weightChips.forEach(chip => {
+            const chipVal = parseFloat(chip.dataset.weight);
+            chip.classList.toggle("active", Math.abs(chipVal - weight) < 0.001);
+        });
+    };
+
+    ingredientSelect.addEventListener("change", updateCalc);
+    weightInput.addEventListener("input", updateCalc);
+    weightInput.addEventListener("blur", () => {
+        const parsed = parseFloat(weightInput.value);
+        if (Number.isNaN(parsed) || parsed < 0.1) weightInput.value = "1";
+        else if (parsed > 100) weightInput.value = "100";
+        updateCalc();
+    });
+
+    weightChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            weightInput.value = chip.dataset.weight;
+            updateCalc();
+        });
+    });
+
+    updateCalc();
+}
+
+// ==========================================
 // 12. CUỘN TRANG HIỆN TỪNG LỚP NỐI TIẾP
 // ==========================================
 function initScrollReveal() {
@@ -1215,6 +1359,8 @@ function initScrollReveal() {
         ".btn-open-map",
         ".donate-box",
         ".order-card",
+        ".calc-card",
+        ".table-wrap",
         ".cta-banner"
     ];
 

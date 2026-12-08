@@ -9,7 +9,8 @@ Website giới thiệu và đặt hàng trực tuyến cho **Rượu Cô Đào**
 - `index.html` — Trang chủ giới thiệu thương hiệu & sản phẩm nổi bật
 - `gioi-thieu.html` — Câu chuyện thương hiệu, quy trình 4 bước, hướng dẫn bảo quản & FAQ
 - `san-pham.html` — Bảng giá chi tiết 30° / 40° / 50° & form đặt hàng tính tạm tính tự động
-- `lien-he.html` — Kênh Zalo, Facebook, TikTok, bản đồ Google Maps & form đặt hàng
+- `cam-nang.html` — Cẩm nang chọn độ rượu, công cụ tính tỷ lệ ngâm 7 loại dược liệu/trái cây & hướng dẫn bảo quản
+- `lien-he.html` — Kênh Zalo, Facebook, TikTok, bản đồ Google Maps (xã Bảo Lâm 5, tỉnh Lâm Đồng) & form đặt hàng
 - `web-khac.html` — Hệ sinh thái công cụ web miễn phí & mã QR ủng hộ
 - `css/style.css` — Giao diện Fresh Green, Dark Mode & Responsive
 - `js/main.js` — Header/Footer dùng chung, Dark Mode, Lightbox, trình phát nhạc, hiệu ứng cuộn nối tiếp và gửi đơn hàng qua Google Apps Script

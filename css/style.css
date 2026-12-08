@@ -865,6 +865,261 @@ textarea.form-control {
 }
 
 /* ========================= */
+/* 5D. TRANG CẨM NANG NGÂM   */
+/* ========================= */
+.section-intro {
+  color: var(--muted);
+  max-width: 720px;
+  margin: -0.35rem 0 1.35rem;
+  font-size: 0.96rem;
+}
+
+.guide-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--g100);
+  color: var(--g800);
+  margin-bottom: 0.6rem;
+}
+
+.calc-card {
+  margin-top: 2rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  box-shadow: var(--shadow-md);
+}
+
+.calc-header {
+  margin-bottom: 1.5rem;
+}
+
+.calc-header h2 {
+  margin-bottom: 0.4rem;
+}
+
+.calc-header p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  max-width: 680px;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.calc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.quick-weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.weight-chip {
+  border: 1.5px solid var(--g200);
+  background: var(--g50);
+  color: var(--g700);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.weight-chip:hover {
+  background: var(--g100);
+}
+
+.weight-chip.active {
+  background: var(--g600);
+  color: #fff;
+  border-color: var(--g600);
+}
+
+.calc-result {
+  background: var(--g50);
+  border: 1px solid var(--g200);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.calc-result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--g200);
+}
+
+.calc-label {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.calc-value {
+  font-size: 0.98rem;
+  color: var(--heading);
+  text-align: right;
+}
+
+.calc-value.highlight {
+  color: var(--g700);
+  font-size: 1.04rem;
+}
+
+.calc-tip {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.55;
+  background: var(--white);
+  border-left: 3px solid var(--g600);
+  padding: 0.7rem 0.9rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.calc-cta {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  margin-top: 0.2rem;
+}
+
+.guide-price {
+  font-weight: 700;
+  color: var(--g700);
+  font-size: 0.98rem;
+  margin-bottom: 0.45rem;
+}
+
+.guide-link {
+  display: inline-block;
+  margin-top: 0.85rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--g600);
+}
+
+.guide-link:hover {
+  color: var(--g800);
+  text-decoration: underline;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 0.93rem;
+}
+
+.guide-table th,
+.guide-table td {
+  padding: 0.95rem 1.05rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.guide-table thead th {
+  background: var(--g50);
+  color: var(--heading);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.3px;
+}
+
+.guide-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.guide-table tbody tr:hover {
+  background: rgba(77, 184, 106, 0.06);
+}
+
+.degree-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.degree-pill.d40 {
+  background: #e8f5eb;
+  color: #1e6b35;
+}
+
+.degree-pill.d50 {
+  background: #fef1df;
+  color: #9a4a09;
+}
+
+.guide-card p {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.calc-note {
+  margin-top: 1.15rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  border-top: 1px dashed var(--border);
+  padding-top: 0.85rem;
+}
+
+.guide-disclaimer {
+  margin-top: 1.35rem;
+  background: var(--g50);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--g600);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.3rem;
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+
+.guide-disclaimer p {
+  margin-bottom: 0.45rem;
+  color: var(--heading);
+}
+
+.guide-disclaimer ul {
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* ========================= */
 /* 6. TRANG LIÊN HỆ          */
 /* ========================= */
 .contact-section {
@@ -1295,6 +1550,52 @@ body.dark-mode .pack-btn.active:hover {
   border-color: var(--g600);
 }
 
+html.dark-mode .guide-badge,
+body.dark-mode .guide-badge {
+  background: var(--g100);
+  color: #b8e8c3;
+}
+
+html.dark-mode .weight-chip,
+body.dark-mode .weight-chip {
+  background: #14281b;
+  color: #b8e8c3;
+  border-color: #2d5339;
+}
+html.dark-mode .weight-chip:hover,
+body.dark-mode .weight-chip:hover {
+  background: #1d3a27;
+}
+html.dark-mode .weight-chip.active,
+html.dark-mode .weight-chip.active:hover,
+body.dark-mode .weight-chip.active,
+body.dark-mode .weight-chip.active:hover {
+  background: var(--g600);
+  color: #fff;
+  border-color: var(--g600);
+}
+
+html.dark-mode .calc-value.highlight,
+html.dark-mode .guide-price,
+html.dark-mode .guide-link,
+body.dark-mode .calc-value.highlight,
+body.dark-mode .guide-price,
+body.dark-mode .guide-link {
+  color: #6ee08d;
+}
+
+html.dark-mode .degree-pill.d40,
+body.dark-mode .degree-pill.d40 {
+  background: rgba(77, 184, 106, 0.2);
+  color: #9de0ae;
+}
+
+html.dark-mode .degree-pill.d50,
+body.dark-mode .degree-pill.d50 {
+  background: rgba(235, 160, 62, 0.22);
+  color: #f7c784;
+}
+
 html.dark-mode .donate-box,
 body.dark-mode .donate-box {
   background: linear-gradient(135deg, #102116, var(--white));
@@ -1500,6 +1801,7 @@ body.dark-mode .holiday-bokeh-bar {
   .product-info { padding: 1.35rem; }
 
   .form-row { grid-template-columns: 1fr; }
+  .calc-grid { grid-template-columns: 1fr; }
   .contact-section { margin: 1.5rem 4% 0; padding: 1.75rem 1.25rem; }
 }
 
