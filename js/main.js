@@ -1154,6 +1154,8 @@ function initOrderForm() {
         formData.set("note", userNote ? `${orderMeta} ${userNote}` : orderMeta);
         formData.set("packaging", selectedPack.label);
         formData.set("quantity", String(totalLiters));
+        formData.set("packSummary", `${selectedPack.label} × ${qty} (${totalLiters} lít)`);
+        formData.set("estimatedTotal", formatVND(total));
 
         const scriptURL = "https://script.google.com/macros/s/AKfycbxAQDk7PF5G2_mRwDnF0aCBN_mQ5LntTLZVyPa9iw2o6ykcYJashA_3CuF-QK-btjEfjQ/exec";
 

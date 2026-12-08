@@ -14,6 +14,7 @@ Website giới thiệu và đặt hàng trực tuyến cho **Rượu Cô Đào**
 - `web-khac.html` — Hệ sinh thái công cụ web miễn phí & mã QR ủng hộ
 - `css/style.css` — Giao diện Fresh Green, Dark Mode & Responsive
 - `js/main.js` — Header/Footer dùng chung, Dark Mode, Lightbox, trình phát nhạc, hiệu ứng cuộn nối tiếp và gửi đơn hàng qua Google Apps Script
+- `docs/google-apps-script-bao-don.gs` — Mẫu mã Google Apps Script lưu Google Sheets và báo đơn tự động qua Gmail / Telegram
 - `sitemap.xml`, `robots.txt` — Tối ưu lập chỉ mục SEO
 
 ## Xem thử cục bộ
